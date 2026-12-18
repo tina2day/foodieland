@@ -33,7 +33,7 @@ export default function Hero() {
                     </div>
                 </div>
                 <div className="mt-auto flex justify-end pt-4 max-[560px]:pt-3 lg:pt-8">
-                    <button className="inline-flex items-center gap-2 whitespace-nowrap rounded-2xl bg-black px-4 py-4 font-inter font-medium text-white hover:bg-gray-600 max-[560px]:gap-1.5 max-[560px]:px-3 max-[560px]:py-3 max-[560px]:text-sm">
+                    <a href="#catalog" className="inline-flex items-center gap-2 whitespace-nowrap rounded-2xl bg-black px-4 py-4 font-inter font-medium text-white hover:bg-gray-600 max-[560px]:gap-1.5 max-[560px]:px-3 max-[560px]:py-3 max-[560px]:text-sm">
                         View Recipes
                         <Image
                             className="h-[20px] w-[20px] max-[560px]:h-4 max-[560px]:w-4"
@@ -42,7 +42,7 @@ export default function Hero() {
                             width={500}
                             height={300}
                         />
-                    </button>
+                    </a>
                 </div>
             </div>
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-b-3xl bg-blue-100 lg:aspect-auto lg:min-h-[620px] lg:w-1/2 rounded-r-3xl rounded-bl-none">
