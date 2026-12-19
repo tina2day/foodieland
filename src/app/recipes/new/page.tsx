@@ -1,9 +1,4 @@
-import { recipes } from "@/data/recipes";
 import RecipeForm from "@/components/RecipeForm";
-
-export function generateStaticParams() {
-  return recipes.map(({ id }) => ({ id }));
-}
 
 export default async function NewRecipePage() {
 

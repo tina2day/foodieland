@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import type { Recipe } from "@/types/recipe";
-import { getUserRecipes } from "@/lib/userRecipes";
+import { getUserRecipes, saveUserRecipes } from "@/lib/userRecipes";
+import { getFavoriteIds, saveFavoriteIds } from "@/lib/favorites";
 import RecipeDetails from "./RecipeDetails";
 import Link from "next/link";
 
@@ -13,6 +15,7 @@ type UserRecipeDetailsProps = {
 export default function UserRecipeDetails({
     id,
 }: UserRecipeDetailsProps) {
+    const router = useRouter();
     const [recipe, setRecipe] = useState<
         Recipe | null | undefined
     >(undefined);
@@ -27,6 +30,22 @@ export default function UserRecipeDetails({
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setRecipe(foundRecipe ?? null);
     }, [id]);
+
+    function handleDelete() {
+        if (!recipe || !window.confirm("Are you sure you want to delete this recipe?")) {
+            return;
+        }
+
+        try {
+            const userRecipes = getUserRecipes();
+            const favoriteIds = getFavoriteIds();
+            saveUserRecipes(userRecipes.filter((userRecipe) => userRecipe.id !== recipe.id));
+            saveFavoriteIds(favoriteIds.filter((favoriteId) => favoriteId !== recipe.id));
+            router.push("/");
+        } catch {
+            window.alert("The recipe could not be deleted. Please try again.");
+        }
+    }
 
     if (recipe === undefined) {
         return (
@@ -52,5 +71,5 @@ export default function UserRecipeDetails({
         );
     }
 
-    return <RecipeDetails recipe={recipe} />;
+    return <RecipeDetails recipe={recipe} onDelete={handleDelete} />;
 }

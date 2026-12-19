@@ -1,20 +1,39 @@
+"use client";
+
+import { useState } from "react";
 import type { Recipe } from "@/types/recipe";
 import Image from "next/image";
 import Link from "next/link";
 type RecipeDetailsProps = {
     recipe: Recipe;
+    onDelete?: () => void;
 };
 
-export default function RecipeDetails({ recipe }: RecipeDetailsProps) {
+export default function RecipeDetails({ recipe, onDelete }: RecipeDetailsProps) {
+    const [imageError, setImageError] = useState(false);
+    const imageSrc = imageError ? "/images/recipe.png" : recipe.image;
+    const isExternalImage = /^https?:\/\//i.test(recipe.image);
+
     return (
         <main className="mx-auto w-full max-w-7xl px-4 py-8 font-inter text-gray-800 sm:px-6 sm:py-12 lg:px-8">
-      <Link
-        href="/"
-        className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900"
-      >
-        <span aria-hidden="true">&larr;</span>
-        Back to recipes
-      </Link>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900"
+        >
+          <span aria-hidden="true">&larr;</span>
+          Back to recipes
+        </Link>
+        {onDelete && (
+          <button
+            type="button"
+            onClick={onDelete}
+            className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+          >
+            Delete recipe
+          </button>
+        )}
+      </div>
 
       <article>
         <header className="grid overflow-hidden rounded-3xl bg-blue-100 shadow-sm lg:grid-cols-2">
@@ -22,10 +41,12 @@ export default function RecipeDetails({ recipe }: RecipeDetailsProps) {
             <Image
               alt={recipe.title}
               className="object-cover"
-              src={recipe.image}
+              src={imageSrc}
               fill
               priority
               sizes="(max-width: 1023px) 100vw, 50vw"
+              unoptimized={!imageError && isExternalImage}
+              onError={() => setImageError(true)}
             />
           </div>
 
@@ -33,7 +54,7 @@ export default function RecipeDetails({ recipe }: RecipeDetailsProps) {
             <span className="mb-4 w-fit rounded-full bg-white px-4 py-2 text-sm font-medium capitalize text-gray-600">
               {recipe.category}
             </span>
-            <h1 className="mb-4 text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl lg:text-5xl">
+            <h1 className="mb-4 break-words text-3xl font-semibold tracking-tight text-gray-900 [overflow-wrap:anywhere] sm:text-4xl lg:text-5xl">
               {recipe.title}
             </h1>
             <p className="mb-8 max-w-xl leading-7 text-gray-600">

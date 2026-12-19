@@ -26,7 +26,7 @@ function CategoryImage({ src, name }: { src: string; name: string }) {
 
 export default function CategoryFilter({ selectedCategory, onSelectCategory }: { selectedCategory: CategoryFilterValue; onSelectCategory: (category: CategoryFilterValue) => void }) {
     return (
-        <section className="mb-8 px-22 font-inter">
+        <section className="mb-8 px-4 font-inter sm:px-6 lg:px-8">
             <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xl font-bold">Categories</h2>
 

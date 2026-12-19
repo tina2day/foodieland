@@ -3,13 +3,17 @@
 import RecipeCard from "@/components/RecipeCard";
 import { recipes } from "@/data/recipes";
 import { FAVORITES_CHANGE_EVENT, getFavoriteIds } from "@/lib/favorites";
+import { getUserRecipes } from "@/lib/userRecipes";
+import type { Recipe } from "@/types/recipe";
 import { useEffect, useState } from "react";
 
 export default function FavoritesPage() {
   const [favoriteIds, setFavoriteIds] = useState<string[] | null>(null);
+  const [allRecipes, setAllRecipes] = useState<Recipe[]>(recipes);
 
   useEffect(() => {
     const syncFavorites = () => {
+      setAllRecipes([...recipes, ...getUserRecipes()]);
       setFavoriteIds(getFavoriteIds());
     };
 
@@ -24,7 +28,7 @@ export default function FavoritesPage() {
   }, []);
 
   const favoriteRecipes = favoriteIds
-    ? recipes.filter((recipe) => favoriteIds.includes(recipe.id))
+    ? allRecipes.filter((recipe) => favoriteIds.includes(recipe.id))
     : [];
 
   return (
@@ -36,7 +40,7 @@ export default function FavoritesPage() {
         <p role="status">Loading favorites...</p>
       ) : favoriteRecipes.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-4">
-          <h1 className="text-2xl font-bold">У вас нет избранных рецептов</h1>
+          <h1 className="text-2xl font-bold">You don&apos;t have any favorite recipes yet.</h1>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

@@ -4,10 +4,39 @@ import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { Recipe, RecipeFormData } from "@/types/recipe";
 import { getUserRecipes, saveUserRecipes } from "@/lib/userRecipes";
+
+type RecipeFormErrors = Partial<Record<keyof RecipeFormData, string>>;
+
+function toLines(value: string) {
+    return value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+}
+
+function isHttpsUrl(value: string) {
+    try {
+        return new URL(value).protocol === "https:";
+    } catch {
+        return false;
+    }
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+    if (!message) {
+        return null;
+    }
+
+    return (
+        <p id={id} className="mt-1 text-sm text-red-600" role="alert">
+            {message}
+        </p>
+    );
+}
+
 export default function RecipeForm() {
     const categoriesForm = categories.filter((category) => category.id !== "all");
     const fieldClassName = "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-100";
     const router = useRouter();
+    const [errors, setErrors] = useState<RecipeFormErrors>({});
+    const [saveError, setSaveError] = useState<string | null>(null);
     const [formData, setFormData] = useState<RecipeFormData>({
         title: "",
         description: "",
@@ -18,26 +47,83 @@ export default function RecipeForm() {
         ingredients: "",
         instructions: "",
     });
+
+    function updateFormField<Key extends keyof RecipeFormData>(
+        field: Key,
+        value: RecipeFormData[Key],
+    ) {
+        setFormData((previous) => ({ ...previous, [field]: value }));
+        setErrors((previous) => ({ ...previous, [field]: undefined }));
+        setSaveError(null);
+    }
+
     function onSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
-        if(formData.category !== "") {
-            const toLines = (value: string) =>
-                value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-            const newRecipe:Recipe = {
-            id: crypto.randomUUID(),
-            title: formData.title,
-            description: formData.description,
-            image: formData.image,
-            category: formData.category,
-            servings: Number(formData.servings),
-            cookingTime: Number(formData.cookingTime),
-            ingredients: toLines(formData.ingredients),
-            instructions: toLines(formData.instructions),
-        } 
-        const userRecipes: Recipe[] = getUserRecipes();
-        saveUserRecipes([...userRecipes, newRecipe]);
-        router.push("/");
+
+        const title = formData.title.trim();
+        const description = formData.description.trim();
+        const image = formData.image.trim();
+        const ingredients = toLines(formData.ingredients);
+        const instructions = toLines(formData.instructions);
+        const cookingTime = Number(formData.cookingTime);
+        const servings = Number(formData.servings);
+        const selectedCategory = categoriesForm.find(
+            (category) => category.id === formData.category,
+        );
+        const nextErrors: RecipeFormErrors = {};
+
+        if (!title) {
+            nextErrors.title = "Recipe name is required.";
         }
+        if (!description) {
+            nextErrors.description = "Description is required.";
+        }
+        if (!selectedCategory || selectedCategory.id === "all") {
+            nextErrors.category = "Please select a valid category.";
+        }
+        if (!isHttpsUrl(image)) {
+            nextErrors.image = "Enter a valid HTTPS image URL.";
+        }
+        if (!Number.isInteger(cookingTime) || cookingTime <= 0) {
+            nextErrors.cookingTime = "Enter a positive whole number of minutes.";
+        }
+        if (!Number.isInteger(servings) || servings <= 0) {
+            nextErrors.servings = "Enter a positive whole number of servings.";
+        }
+        if (ingredients.length === 0) {
+            nextErrors.ingredients = "Enter at least one ingredient.";
+        }
+        if (instructions.length === 0) {
+            nextErrors.instructions = "Enter at least one preparation step.";
+        }
+
+        setErrors(nextErrors);
+        setSaveError(null);
+
+        if (Object.keys(nextErrors).length > 0 || !selectedCategory || selectedCategory.id === "all") {
+            return;
+        }
+
+        const newRecipe: Recipe = {
+            id: crypto.randomUUID(),
+            title,
+            description,
+            image,
+            category: selectedCategory.id,
+            servings,
+            cookingTime,
+            ingredients,
+            instructions,
+        };
+
+        try {
+            saveUserRecipes([...getUserRecipes(), newRecipe]);
+        } catch {
+            setSaveError("Your recipe could not be saved. Please try again.");
+            return;
+        }
+
+        router.push("/");
     }
     return (
         <section className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-sm ring-1 ring-gray-100 sm:p-10">
@@ -50,7 +136,7 @@ export default function RecipeForm() {
                 </p>
             </div>
 
-            <form className="space-y-5" onSubmit={onSubmit}>
+            <form className="space-y-5" onSubmit={onSubmit} noValidate>
                 <div>
                     <label htmlFor="recipe-title" className="mb-2 block text-sm font-medium text-gray-700">
                         Recipe name
@@ -62,9 +148,11 @@ export default function RecipeForm() {
                         type="text"
                         placeholder="e.g. Creamy tomato pasta"
                         className={fieldClassName}
-                        onChange={(e) => {setFormData((prev) => {return {...prev, title: e.target.value}})}}
-                        required
+                        onChange={(e) => updateFormField("title", e.target.value)}
+                        aria-invalid={Boolean(errors.title)}
+                        aria-describedby={errors.title ? "recipe-title-error" : undefined}
                     />
+                    <FieldError id="recipe-title-error" message={errors.title} />
                 </div>
 
                 <div>
@@ -78,9 +166,11 @@ export default function RecipeForm() {
                         value={formData.description}
                         placeholder="Tell us what makes this recipe special..."
                         className={`${fieldClassName} resize-y`}
-                        onChange={(e) => {setFormData((prev) => {return {...prev, description: e.target.value}})}}
-                        required
+                        onChange={(e) => updateFormField("description", e.target.value)}
+                        aria-invalid={Boolean(errors.description)}
+                        aria-describedby={errors.description ? "recipe-description-error" : undefined}
                     />
+                    <FieldError id="recipe-description-error" message={errors.description} />
                 </div>
 
                 <div>
@@ -94,9 +184,11 @@ export default function RecipeForm() {
                         value={formData.image}
                         placeholder="https://example.com/image.jpg"
                         className={fieldClassName}
-                        onChange={(e) => {setFormData((prev) => {return {...prev, image: e.target.value}})}}
-                        required
+                        onChange={(e) => updateFormField("image", e.target.value)}
+                        aria-invalid={Boolean(errors.image)}
+                        aria-describedby={errors.image ? "recipe-image-error" : undefined}
                     />
+                    <FieldError id="recipe-image-error" message={errors.image} />
                 </div>
 
                 <div>
@@ -111,10 +203,11 @@ export default function RecipeForm() {
                         onChange={(e) => {
                             const selectedCategory = categoriesForm.find((category) => category.id === e.target.value)?.id;
                             if (selectedCategory && selectedCategory !== "all") {
-                                setFormData((prev) => ({ ...prev, category: selectedCategory }));
+                                updateFormField("category", selectedCategory);
                             }
                         }}
-                        required
+                        aria-invalid={Boolean(errors.category)}
+                        aria-describedby={errors.category ? "recipe-category-error" : undefined}
                     >
                         <option value="" disabled>Select a category</option>
                         {categoriesForm.map((category) => (
@@ -123,6 +216,7 @@ export default function RecipeForm() {
                             </option>
                         ))}
                     </select>
+                    <FieldError id="recipe-category-error" message={errors.category} />
                 </div>
 
                 <div className="grid gap-5 sm:grid-cols-2">
@@ -136,11 +230,14 @@ export default function RecipeForm() {
                             value={formData.cookingTime}
                             type="number"
                             min={1}
+                            step={1}
                             placeholder="30"
                             className={fieldClassName}
-                            onChange={(e) => {setFormData((prev) => {return {...prev, cookingTime: e.target.value}})}}
-                            required
+                            onChange={(e) => updateFormField("cookingTime", e.target.value)}
+                            aria-invalid={Boolean(errors.cookingTime)}
+                            aria-describedby={errors.cookingTime ? "recipe-cooking-time-error" : undefined}
                         />
+                        <FieldError id="recipe-cooking-time-error" message={errors.cookingTime} />
                     </div>
                     <div>
                         <label htmlFor="recipe-servings" className="mb-2 block text-sm font-medium text-gray-700">
@@ -152,11 +249,14 @@ export default function RecipeForm() {
                             type="number"
                             value={formData.servings}
                             min={1}
+                            step={1}
                             placeholder="2"
                             className={fieldClassName}
-                            onChange={(e) => {setFormData((prev) => {return {...prev, servings: e.target.value}})}}
-                            required
+                            onChange={(e) => updateFormField("servings", e.target.value)}
+                            aria-invalid={Boolean(errors.servings)}
+                            aria-describedby={errors.servings ? "recipe-servings-error" : undefined}
                         />
+                        <FieldError id="recipe-servings-error" message={errors.servings} />
                     </div>
                 </div>
 
@@ -171,9 +271,11 @@ export default function RecipeForm() {
                         value={formData.ingredients}
                         placeholder={"Enter one ingredient per line, e.g.\n2 eggs\n1 cup flour"}
                         className={`${fieldClassName} resize-y`}
-                        onChange={(e) => {setFormData((prev) => {return {...prev, ingredients: e.target.value}})}}
-                        required
+                        onChange={(e) => updateFormField("ingredients", e.target.value)}
+                        aria-invalid={Boolean(errors.ingredients)}
+                        aria-describedby={errors.ingredients ? "recipe-ingredients-error" : undefined}
                     />
+                    <FieldError id="recipe-ingredients-error" message={errors.ingredients} />
                 </div>
 
                 <div>
@@ -187,10 +289,18 @@ export default function RecipeForm() {
                         value={formData.instructions}
                         placeholder={"Enter one step per line, e.g.\nPreheat the oven.\nMix the ingredients."}
                         className={`${fieldClassName} resize-y`}
-                        onChange={(e) => {setFormData((prev) => {return {...prev, instructions: e.target.value}})}}
-                        required
+                        onChange={(e) => updateFormField("instructions", e.target.value)}
+                        aria-invalid={Boolean(errors.instructions)}
+                        aria-describedby={errors.instructions ? "recipe-instructions-error" : undefined}
                     />
+                    <FieldError id="recipe-instructions-error" message={errors.instructions} />
                 </div>
+
+                {saveError && (
+                    <p className="text-sm text-red-600" role="alert">
+                        {saveError}
+                    </p>
+                )}
 
                 <button
                     type="submit"

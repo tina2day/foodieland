@@ -12,6 +12,7 @@ import {
 
 export default function RecipeCard({ recipe }: RecipeCardProps) {
     const [isFavorite, setIsFavorite] = useState(false);
+    const [imageError, setImageError] = useState(false);
 
     useEffect(() => {
         const syncFavorite = () => {
@@ -37,20 +38,26 @@ export default function RecipeCard({ recipe }: RecipeCardProps) {
         saveFavoriteIds(updatedFavoriteIds);
         setIsFavorite(updatedFavoriteIds.includes(recipe.id));
     };
+    const imageSrc = imageError ? "/images/recipe.png" : recipe.image;
+    const isExternalImage = /^https?:\/\//i.test(recipe.image);
 
     return (
-        <div className="w-full max-w-[300px] rounded-2xl overflow-hidden bg-[#E7FAFE] shadow-md transition-transform hover:scale-105 max-[560px]:max-w-[250px]">
+        <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-2xl bg-[#E7FAFE] shadow-md transition-transform hover:scale-105 max-[560px]:max-w-[250px]">
             <div className="relative w-full">
-                <Link href={`/recipes/${recipe.id}`}><Image
-                    className="block h-auto w-full rounded-2xl"
-                    src={recipe.image}
-                    alt={recipe.title}
-                    width={300}
-                    height={200}
-                /></Link>
+                <Link href={`/recipes/${recipe.id}`}>
+                    <Image
+                        className="block h-auto w-full rounded-2xl"
+                        src={imageSrc}
+                        alt={recipe.title}
+                        width={300}
+                        height={200}
+                        unoptimized={!imageError && isExternalImage}
+                        onError={() => setImageError(true)}
+                    />
+                </Link>
                 <button
                     type="button"
-                    aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
+                    aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
                     aria-pressed={isFavorite}
                     onClick={toggleFavorite}
                     className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md ring-1 ring-black/10 max-[560px]:h-9 max-[560px]:w-9"
@@ -69,7 +76,11 @@ export default function RecipeCard({ recipe }: RecipeCardProps) {
                     </svg>
                 </button>
             </div>
-            <Link href={`/recipes/${recipe.id}`}><h2 className="text-xl mt-2 mb-2  ml-2 font-bold text-gray-800 max-[560px]:text-lg">{recipe.title}</h2></Link>
+            <Link href={`/recipes/${recipe.id}`}>
+                <h2 className="mt-2 mb-2 min-h-14 break-words px-2 font-bold leading-6 text-gray-800 [overflow-wrap:anywhere] max-[560px]:text-lg">
+                    {recipe.title}
+                </h2>
+            </Link>
             <div className="mb-4 ml-2 flex flex-wrap justify-start gap-3 max-[560px]:mb-6 max-[560px]:gap-2">
                 <div className="flex items-center gap-[10px] rounded-xl bg-white p-2 max-[560px]:gap-2 max-[560px]:p-1.5">
                     <Image

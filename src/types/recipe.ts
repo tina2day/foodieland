@@ -29,7 +29,7 @@ export type CategoryItem = {
     name: string;
     image: string;
 }
-export type sortType = "По алфавиту" | "По скорости" | "Сброс";
+export type sortType = "Alphabetical" | "Cooking time" | "Default";
 export type RecipePageProps = {
     params: Promise<{
         id: string;

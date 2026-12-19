@@ -11,7 +11,7 @@ import { getUserRecipes } from "@/lib/userRecipes";
 export default function RecipeCatalog() {
     const [selectedCategory, setSelectedCategory] = useState<CategoryFilterValue>('all');
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [sortOption, setSortOption] = useState<sortType>("Сброс");
+    const [sortOption, setSortOption] = useState<sortType>("Default");
     const [userRecipes, setUserRecipes] = useState<Recipe[]>([]);
     useEffect(() => {
         const newUserRecipes = getUserRecipes();
@@ -24,11 +24,11 @@ export default function RecipeCatalog() {
         .filter((recipe) => recipe.title.toLowerCase().includes(searchQuery.trim().toLowerCase()));
 
     const displayedRecipes = [...filteredRecipes].sort((a, b) => {
-        if (sortOption === "По алфавиту") {
+        if (sortOption === "Alphabetical") {
             return a.title.localeCompare(b.title);
         }
 
-        if (sortOption === "По скорости") {
+        if (sortOption === "Cooking time") {
             return a.cookingTime - b.cookingTime;
         }
 
@@ -40,7 +40,13 @@ export default function RecipeCatalog() {
             <SearchInput searchQuery={searchQuery} onSearchQueryChange={setSearchQuery} onSelectCategory={setSelectedCategory}/>
             <CategoryFilter selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} />
             <SortSelect sortOption={sortOption} setSortOption={setSortOption}/>
-            <RecipeCardList recipes={displayedRecipes} />
+            {displayedRecipes.length > 0 ? (
+                <RecipeCardList recipes={displayedRecipes} />
+            ) : (
+                <p className="px-4 py-12 text-center text-gray-500 sm:px-6 lg:px-8" role="status">
+                    No recipes found. Try adjusting your search or filters.
+                </p>
+            )}
         </div>
     );
 }
