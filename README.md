@@ -1,36 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Foodieland
 
-## Getting Started
+Foodieland — веб-приложение для поиска, просмотра и управления
+кулинарными рецептами, разработанное на Next.js и TypeScript.
 
-First, run the development server:
+Проект демонстрирует работу с динамической маршрутизацией,
+серверными и клиентскими компонентами, управляемыми формами
+и браузерным хранилищем.
+
+## Функциональность
+
+- Просмотр каталога рецептов.
+- Поиск по названию рецепта.
+- Фильтрация по категориям.
+- Сортировка по названию и времени приготовления.
+- Просмотр подробной информации о рецепте.
+- Добавление и удаление рецептов из избранного.
+- Создание и удаление пользовательских рецептов.
+- Валидация полей формы.
+- Сохранение пользовательских данных после перезагрузки страницы.
+- Обработка ошибок загрузки изображений.
+- Адаптивный интерфейс.
+
+## Технологии
+
+- Next.js — фреймворк и маршрутизация (App Router).
+- React — разработка пользовательского интерфейса.
+- TypeScript — статическая типизация.
+- Tailwind CSS — стилизация компонентов.
+- LocalStorage — хранение пользовательских рецептов и избранного.
+- ESLint — статический анализ кода.
+
+## Технические особенности
+
+- Использование серверных и клиентских компонентов Next.js.
+- Предварительная генерация страниц исходных рецептов.
+- Динамическая маршрутизация для страниц рецептов.
+- Разделение логики получения данных и их отображения.
+- Переиспользуемые компоненты.
+- Управляемые формы с типизированной валидацией.
+- Синхронизация состояния избранного через события браузера.
+- Обработка состояний загрузки, ошибок и отсутствия данных.
+
+## Структура проекта
+
+```text
+src/
+├── app/             # Страницы и маршрутизация
+│   ├── favorites/   # Страница избранного
+│   └── recipes/     # Просмотр и создание рецептов
+├── components/      # Компоненты интерфейса
+├── data/            # Исходные данные
+├── lib/             # Работа с браузерным хранилищем
+└── types/           # Типы TypeScript
+
+public/
+└── images/          # Изображения и иконки
+```
+
+## Установка и запуск
+
+Клонировать репозиторий:
+
+```bash
+git clone https://github.com/tina2day/foodieland.git
+cd foodieland
+```
+
+Установить зависимости:
+
+```bash
+npm ci
+```
+
+Запустить приложение в режиме разработки:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Приложение будет доступно по адресу http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Проверка и сборка
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-## Learn More
+Запуск production-версии:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run start
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Хранение данных
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Приложение работает без отдельного backend.
+Пользовательские рецепты и избранное сохраняются в LocalStorage
+и доступны в рамках текущего браузера.
 
-## Deploy on Vercel
+## Автор
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Татьяна Тинникова
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+GitHub: https://github.com/tina2day
