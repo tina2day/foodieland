@@ -1,5 +1,7 @@
 # Foodieland
+## Демонстрация
 
+[Открыть Foodieland](https://foodieland-cyvo.netlify.app/)
 Foodieland — веб-приложение для поиска, просмотра и управления
 кулинарными рецептами, разработанное на Next.js и TypeScript.
 
