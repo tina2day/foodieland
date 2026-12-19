@@ -1,6 +1,9 @@
+"use client";
 import Image from "next/image";
 import Link from 'next/link';
+import { usePathname } from "next/navigation";
 export default function Header() {
+    const pathname = usePathname();
     return (
         <header className="flex items-center justify-between bg-white px-20 py-10 text-white max-[560px]:px-4 max-[560px]:py-4">
             <Link href="/">
@@ -21,9 +24,9 @@ export default function Header() {
                     Favorites
                 </Link>
             </nav>
-            <button className="rounded-lg bg-black px-4 py-2 font-inter text-base font-medium text-white hover:bg-gray-900 max-[560px]:px-2 max-[560px]:py-2 max-[560px]:text-xs">
+            {pathname !== "/recipes/new" && <Link href="/recipes/new" className="rounded-lg bg-black px-4 py-2 font-inter text-base font-medium text-white hover:bg-gray-900 max-[560px]:px-2 max-[560px]:py-2 max-[560px]:text-xs">
                 + Add recipe
-            </button>
+            </Link>}
         </header>
     );
 }

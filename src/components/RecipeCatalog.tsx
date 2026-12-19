@@ -1,18 +1,25 @@
 'use client';
-import { useState} from "react";
+import { useEffect, useState} from "react";
 import RecipeCardList from "./RecipeCardList";
-import type { CategoryFilterValue, sortType } from "@/types/recipe";
+import type { CategoryFilterValue, Recipe, sortType } from "@/types/recipe";
 import CategoryFilter from "./CategoryFilter";
 import { recipes } from "@/data/recipes";
 import SearchInput from "./SearchInput";
 import SortSelect from "./SortSelect";
+import { getUserRecipes } from "@/lib/userRecipes";
 
 export default function RecipeCatalog() {
     const [selectedCategory, setSelectedCategory] = useState<CategoryFilterValue>('all');
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [sortOption, setSortOption] = useState<sortType>("Сброс");
-
-    const filteredRecipes = recipes
+    const [userRecipes, setUserRecipes] = useState<Recipe[]>([]);
+    useEffect(() => {
+        const newUserRecipes = getUserRecipes();
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setUserRecipes(newUserRecipes);
+    }, []);
+    const allRecipes = [...recipes, ...userRecipes];
+    const filteredRecipes = allRecipes
         .filter((recipe) => recipe.category === selectedCategory || selectedCategory === "all")
         .filter((recipe) => recipe.title.toLowerCase().includes(searchQuery.trim().toLowerCase()));
 

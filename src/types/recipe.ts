@@ -35,3 +35,13 @@ export type RecipePageProps = {
         id: string;
     }>
 }
+export type RecipeFormData = {
+    title: string;
+    description: string;
+    image: string;
+    category: Category | "";
+    servings: string;
+    cookingTime: string;
+    ingredients: string;
+    instructions: string;
+}
